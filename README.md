@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/news-image-20261129/arommy524/news-image-20261129/rank.svg)](https://make.fun/bounty/news-image-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 [![reward](https://make.fun/badge/news-image-20261129/arommy524/news-image-20261129/reward.svg)](https://make.fun/bounty/news-image-20261129?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 
-One image summing up the world's news of Sunday, 29 November 2026: Spain votes in its snap general election, Taiwan's KMT wins the local polls with a nuclear restart approved by referendum, Myanmar airstrikes hit a wedding, a blast beside a school in Afghanistan, hackers breach the US Air Force's Cloud One platform, and a M6.7 quake rattles Kamchatka.
+One image summing up the world's news of Sunday, 29 November 2026 — RESULTS EDITION: Spain's snap election decided overnight (PP wins 133 seats, right bloc 187, Sanchez concedes), OPEC+ holds Q1 2027 output flat, Antonelli wins the Qatar Grand Prix, and Italy take a fourth straight Davis Cup (2-1 over Spain).
 
 ## Run it
 

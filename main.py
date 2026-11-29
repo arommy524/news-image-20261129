@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """News image: the world's news of Sunday 29 November 2026, in one image.
+RESULTS EDITION - built overnight into Monday 30 November, with the
+results of the day's three big set-pieces: Spain's snap election (PP
+wins 133 seats, right bloc 187, Sanchez concedes), the OPEC+ decision
+(Q1 2027 output held flat) and the Qatar Grand Prix (Antonelli wins),
+plus Italy's fourth straight Davis Cup (2-1 over Spain).
 
 Draws a 1024x1024 PNG with the Python standard library only (zlib + struct
 for the PNG encoder, math for circles, a hand-built 5x7 bitmap font for
@@ -7,33 +12,38 @@ text). No third-party libraries, no network, no randomness, no clock:
 two runs write identical bytes.
 
 Layout (top to bottom):
-  top bar   - "THE WORLD IN ONE DAY" + "33 DATED STORIES - 10 REGIONS"
+  top bar   - "THE WORLD IN ONE DAY - RESULTS EDITION" + "33 DATED STORIES - 10 REGIONS"
   title     - "SUNDAY 29 NOVEMBER 2026" + subhead
-  numbers   - 6 big exact numbers (Spain voters, Taiwan yes, KMT, Kunar,
-              Myanmar wedding, LA quake)
+  numbers   - 6 big exact numbers (PP 133, PSOE 115, Vox 52, right bloc
+              187, Brent 95.44, Antonelli's +31.476s gap)
   tabs      - 10 regions with story counts
   timeline  - the day in time (LOCAL times, verified)
   rows      - 14 numbered picture stories: 3 large, 4 + 4 medium,
               3 small + world map with pins
   also      - 19 more dated stories, dense 3-column list (33 total)
   date check- what CONFIRMED / REPORTED / CLAIM mean, what is excluded
-              as other days' news, what is still to come
+              as other days' news, what came in overnight
   footer    - sources
 
-Every story was verified against a live news source on 29 Nov 2026
-(Reuters, AP, AFP, BBC, El Pais, ABC, CEC, USGS, NASA, SWI, ATP,
+Every story was verified against a live news source on 29-30 Nov 2026
+(Interior Ministry via The Spain Times, EFE, Reuters, Bloomberg, AP,
+AFP, BBC, El Pais, ABC, CEC, USGS, NASA, SWI, ATP, FIA, Autosport,
 Chess.com, UN News). Numbers are exact; where a figure could not be
 verified it was dropped or marked CLAIM. Times in the timeline are
 LOCAL times at the place of the event (verified: Spain polls 09:00
 CET, Davis Cup final 15:00 CET, Qatar GP 19:00 Lusail, LA quake
 09:30 PT, Kamchatka quake 01:15 local, Taiwan final count 00:14
-Taipei). Excluded as other days' news: USAF Cloud One breach
-(Fri 27 Nov), Thursday Hormuz blast (26 Nov), Benghazi sea-drone
-strike (22 Nov), DRC Ebola (Thu 26), COP31 (Sun 22), Kenya
-Mackenzie verdict (Fri 27). The two Hormuz tankers are unnamed;
-the mine story is the IRGC's word alone (US CENTCOM calls it a
-fabrication). Still to come at build time: Spain's result, the
-Davis Cup final, the Qatar Grand Prix.
+Taipei, Spain count 97.4% at 22:27 UTC). Spain's count is provisional
+(97.4% counted, seats can still move by one or two); the win itself
+is confirmed - Sanchez conceded. OPEC+ is REPORTED, not CONFIRMED:
+Reuters and Bloomberg report agreement in principle to hold Q1 2027
+targets; no official OPEC statement had been published at build time.
+Excluded as other days' news: USAF Cloud One breach (Fri 27 Nov),
+Thursday Hormuz blast (26 Nov), Benghazi sea-drone strike (22 Nov),
+DRC Ebola (Thu 26), COP31 (Sun 22), Kenya Mackenzie verdict (Fri 27).
+The two Hormuz tankers are unnamed; the mine story is the IRGC's word
+alone (US CENTCOM calls it a fabrication). Results that came in
+overnight: Spain PP 133, Davis Cup Italy 2-1, Qatar GP Antonelli.
 """
 
 import math
@@ -388,6 +398,13 @@ def scene(cv, x, y, w, h, kind, acc):
         cv.vline(x + w // 2, y, h, WHITE, 2)
         cv.circle(x + w // 4, y + h // 4, h // 5, (240, 230, 60))
         cv.circle(x + 3 * w // 4, y + 3 * h // 4, h // 6, (240, 230, 60))
+    elif kind == 'flag':
+        sq = max(6, min(w // 8, h // 2))
+        for r in range((h + sq - 1) // sq):
+            for c in range((w + sq - 1) // sq):
+                col = INK if (r + c) % 2 == 0 else WHITE
+                cv.rect(x + c * sq, y + r * sq,
+                        min(sq, w - c * sq), min(sq, h - r * sq), col)
 
 
 # ---------------------------------------------------------------- data
@@ -395,18 +412,18 @@ def scene(cv, x, y, w, h, kind, acc):
 # body, why-it-matters, source, status tag.
 ROW_A = [
     dict(num=1, place="SPAIN", region="EUROPE", acc=RED, scene="ballot",
-         head=["SPAIN VOTES IN", "SNAP ELECTION"],
-         body="38.7M VOTERS, 350 SEATS. PP 31.5%, PSOE 29%, VOX 18%. "
-              "POLLS TO 20:00 CET.",
-         why="A PP-VOX MAJORITY WOULD END SANCHEZ'S GOVERNMENT.",
-         source="EL PAIS · REUTERS", tag="REPORTED"),
-    dict(num=2, place="STRAIT OF HORMUZ", region="MIDDLE EAST", acc=ORANGE,
+         head=["PP WINS SPAIN:", "133 SEATS"],
+         body="PP 133, PSOE 115, VOX 52. BLOC 187 BEATS 176. "
+              "SANCHEZ CONCEDES.",
+         why="PP 32.6%, PSOE 28.9%, VOX 16.1%. 97.4% COUNTED.",
+         source="INTERIOR MINISTRY · EFE", tag="CONFIRMED"),
+    dict(num=2, place="THE GULF", region="MIDDLE EAST", acc=ORANGE,
          scene="tanker",
-         head=["TWO TANKERS HIT", "BY MINES - CLAIM"],
-         body="IRGC SAYS TWO TANKERS HIT MINES. SHIPS UNNAMED. "
-              "US: FABRICATION.",
-         why="THE STRAIT CARRIES A FIFTH OF THE WORLD'S OIL.",
-         source="IRGC · REUTERS", tag="CLAIM"),
+         head=["OPEC+ HOLDS OIL", "OUTPUT FLAT"],
+         body="Q1 2027 OUTPUT HELD FLAT. BRENT 95.44. "
+              "CAPACITY ROW DELAYS.",
+         why="IRAN WAR KEEPS 4M BPD OFF THE MARKET.",
+         source="REUTERS · BLOOMBERG", tag="REPORTED"),
     dict(num=3, place="TAIWAN", region="ASIA-PACIFIC", acc=TEAL,
          scene="chart",
          head=["TAIWAN VOTES YES", "TO NUCLEAR"],
@@ -479,10 +496,11 @@ ROW_D = [
          head=["TEAR GAS AT", "TIRANA PROTEST"],
          body="THOUSANDS DEMAND RAMA QUIT. 30 HURT. PROTESTS SINCE MAY.",
          why="", source="REUTERS · AFP", tag="REPORTED"),
-    dict(num=14, place="BOLOGNA", region="SPORT", acc=TEAL, scene="tennis",
-         head=["SPAIN FACE ITALY", "IN DAVIS CUP FINAL"],
-         body="SPAIN BEAT BRITAIN 2-0. FINAL TODAY, 15:00 CET. ITALY NO SINNER.",
-         why="", source="ATP · DAVIS CUP", tag="CONFIRMED"),
+    dict(num=14, place="LUSAIL", region="SPORT", acc=TEAL, scene="flag",
+         head=["ANTONELLI WINS", "QATAR GP"],
+         body="10TH WIN OF 2026. RUSSELL +31.476, PIASTRI 3RD. "
+              "VERSTAPPEN SEALS P2.",
+         why="", source="FIA · AUTOSPORT", tag="CONFIRMED"),
 ]
 
 # Dense list: 19 more dated stories (numbers 15-33). Each one line.
@@ -497,30 +515,30 @@ ALSO = [
     "22 QUEENSLAND: 4 TEENS KILLED IN CRASH - AAP",
     "23 FALCON 9 TO LAUNCH CYGNUS TO ISS TODAY - NASA",
     "24 NIZHYN RESCUE ENDS: 7 DEAD, 1 SURVIVOR - AP",
-    "25 RUSSIA CLAIMS 1,246 DRONES DOWNED - CLAIM",
+    "25 HORMUZ: IRGC SAYS 2 TANKERS HIT MINES - CLAIM",
     "26 TAIPEI MAYOR CHIANG RE-ELECTED - CEC",
     "27 ECUADOR VOTES TODAY; FLOODS MOVE POLLS - EURONEWS",
-    "28 BLACK FRIDAY ONLINE SALES $13.1BN - ADOBE",
+    "28 BLACK FRIDAY ONLINE SALES 13.1BN USD - ADOBE",
     "29 PIRATES BOARD SHIP OFF BALHAF; 19 SAFE - UKMTO",
     "30 SEA TRIBUNAL LETS FALKLANDS OIL GO AHEAD - UN",
-    "31 SPAIN: CIS POLL PUTS PSOE AHEAD 34.4% - EL PAIS",
+    "31 DAVIS CUP: ITALY BEAT SPAIN 2-1, 4TH IN A ROW - ATP",
     "32 VICTORIA: EX-PREMIER CARROLL LOSES SEAT - ABC",
     "33 UN MARKS DAY OF SOLIDARITY WITH PALESTINE - UN",
 ]
 
 REGIONS = [
-    ("WORLD", 1), ("EUROPE", 8), ("ASIA-PACIFIC", 8), ("MIDDLE EAST", 4),
-    ("AMERICAS", 3), ("AFRICA", 1), ("BUSINESS", 2), ("SPORT", 4),
+    ("WORLD", 1), ("EUROPE", 6), ("ASIA-PACIFIC", 8), ("MIDDLE EAST", 5),
+    ("AMERICAS", 3), ("AFRICA", 1), ("BUSINESS", 2), ("SPORT", 5),
     ("SCIENCE", 1), ("WEATHER", 1),
 ]
 
 NUMBERS = [
-    ("38.7M", "SPAIN'S VOTERS"),
-    ("7,434,677", "TAIWAN YES VOTES"),
-    ("11 OF 22", "KMT COUNCILS"),
-    ("10 · 110", "KUNAR DEAD · HURT"),
-    ("21", "KILLED AT WEDDING"),
-    ("5.0", "LA QUAKE MAGNITUDE"),
+    ("133", "PP SEATS"),
+    ("115", "PSOE SEATS"),
+    ("52", "VOX SEATS"),
+    ("187", "RIGHT BLOC"),
+    ("95.44", "BRENT USD/BBL"),
+    ("+31.476S", "ANTONELLI GAP"),
 ]
 
 # Timeline: (time, place, event) - LOCAL times, verified.
@@ -531,15 +549,16 @@ TIMELINE = [
     ("09:30", "LA", "M5.0 QUAKE"),
     ("15:00", "BOLOGNA", "DAVIS CUP"),
     ("19:00", "LUSAIL", "QATAR GP"),
-    ("20:00", "MADRID", "POLLS CLOSE"),
+    ("22:27", "MADRID", "SPAIN RESULT"),
 ]
 
 # Map pins: (lon, lat, number) - schematic, small offsets so close
-# places (Gaza/Jerusalem, Bern/Bologna/Tirana, Kyiv) stay readable.
+# places (Gaza/Jerusalem, Bern/Bologna/Tirana, Kyiv, and the Gulf
+# cluster Riyadh/Lusail) stay readable.
 PINS = [
     (-118.2, 34.0, 11), (-3.7, 40.4, 1), (5.0, 48.5, 12),
-    (13.0, 42.0, 14), (22.0, 39.0, 13), (33.0, 53.0, 10),
-    (34.0, 33.0, 5), (31.0, 28.0, 8), (44.0, 22.0, 9),
+    (51.5, 25.3, 14), (22.0, 39.0, 13), (33.0, 53.0, 10),
+    (34.0, 33.0, 5), (31.0, 28.0, 8), (42.0, 20.0, 9),
     (60.0, 30.0, 2), (71.1, 34.9, 6), (97.0, 19.8, 7),
     (121.5, 25.0, 3), (145.0, -37.8, 4),
 ]
@@ -625,7 +644,7 @@ def draw(cv):
 
     # ---- top bar ----
     cv.rect(0, y, W, 22, RED)
-    cv.draw_text(M, y + 7, "THE WORLD IN ONE DAY", 2, WHITE)
+    cv.draw_text(M, y + 7, "THE WORLD IN ONE DAY - RESULTS EDITION", 2, WHITE)
     rb = "33 DATED STORIES · 10 REGIONS"
     cv.draw_text(W - M - cv.text_width(rb, 2), y + 7, rb, 2, WHITE)
     y = 22
@@ -727,10 +746,10 @@ def draw(cv):
         "LEFT OUT (NOT SUNDAY): USAF CLOUD BREACH (FRI 27) - HORMUZ "
         "BLAST (THU 26) - BENGHAZI STRIKE (22 NOV) - DRC EBOLA "
         "(THU 26) - COP31 (22 NOV) - KENYA VERDICT (FRI 27).",
-        "STILL TO COME: SPAIN'S RESULT, DAVIS CUP FINAL, QATAR GP. "
-        "HORMUZ TANKERS UNNAMED - IRGC'S WORD ALONE.",
+        "RESULTS IN OVERNIGHT: SPAIN PP 133, DAVIS CUP ITALY 2-1, "
+        "QATAR GP ANTONELLI. OPEC+ IN PRINCIPLE ONLY.",
         "EVERY STORY HAPPENED OR WAS FIRST REPORTED ON SUNDAY 29 NOV "
-        "2026 (LOCAL TIME), OR CONFIRMED OVERNIGHT INTO SUNDAY.",
+        "2026 (LOCAL TIME), OR CONFIRMED OVERNIGHT INTO MONDAY 30 NOV.",
     ]
     yy = dy + 24
     for ln in dlines:
@@ -742,7 +761,8 @@ def draw(cv):
     # ---- footer ----
     cv.draw_text_center(
         y, "SOURCES: REUTERS · AP · AFP · BBC · EL PAIS · ABC · CEC · "
-           "USGS · NASA · SWI · ATP · DAVIS CUP · CHESS.COM · UN",
+           "USGS · NASA · SWI · ATP · DAVIS CUP · CHESS.COM · UN · "
+           "FIA · EFE · AUTOSPORT",
         1, MUTE)
 
 
